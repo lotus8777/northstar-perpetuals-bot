@@ -96,8 +96,20 @@ def main():
     rounds = int(os.environ.get("ROUNDS", "6"))
     pause = float(os.environ.get("PAUSE_SEC", "20"))
     seq = int(os.environ.get("SEQ_START", "1"))
-    account(key)
+    start = account(key)
+    try:
+        equity_floor = float(start.get("equity")) * 0.99
+    except (TypeError, ValueError):
+        equity_floor = None
     for _ in range(rounds):
+        if equity_floor is not None:
+            now = account(key)
+            try:
+                if float(now.get("equity")) < equity_floor:
+                    print("equity guard tripped; stopping flat", flush=True)
+                    break
+            except (TypeError, ValueError):
+                pass
         if place(key, commit8, seq, symbol, asset_class, "buy", qty, notional, tif):
             seq += 1
         time.sleep(pause)
