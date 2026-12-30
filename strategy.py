@@ -98,14 +98,14 @@ def main():
     seq = int(os.environ.get("SEQ_START", "1"))
     start = account(key)
     try:
-        equity_floor = float(start.get("equity")) * 0.99
+        equity_floor = float(start.get("equity")) * 0.99 if isinstance(start, dict) else None
     except (TypeError, ValueError):
         equity_floor = None
     for _ in range(rounds):
         if equity_floor is not None:
             now = account(key)
             try:
-                if float(now.get("equity")) < equity_floor:
+                if isinstance(now, dict) and float(now.get("equity")) < equity_floor:
                     print("equity guard tripped; stopping flat", flush=True)
                     break
             except (TypeError, ValueError):
